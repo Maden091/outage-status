@@ -1,21 +1,24 @@
-ENTRY = "At 3 a.m., one engineer and cold coffee are negotiating a truce with a stubborn database."
+MAX_LENGTH = 140
+ENTRY = "Investigating: The database is awake, the on-call engineer is crying, and we are calling it 'elevated latency'."
+
+
+def validate(text: str) -> str:
+    """Ensure ENTRY is a non-empty single line of at most MAX_LENGTH characters."""
+    if not isinstance(text, str) or not text.strip():
+        raise ValueError("ENTRY must be a non-empty string.")
+    if "\n" in text or "\r" in text:
+        raise ValueError("ENTRY must be a single line.")
+    if len(text) > MAX_LENGTH:
+        raise ValueError(f"ENTRY exceeds {MAX_LENGTH} characters ({len(text)}).")
+    return text
 
 
 def main() -> None:
-    if (
-        not isinstance(ENTRY, str)
-        or not ENTRY.strip()
-        or len(ENTRY) > 140
-        or "\n" in ENTRY
-        or "\r" in ENTRY
-    ):
-        raise ValueError("ENTRY must be a non-empty single line of at most 140 characters.")
-
-    print(ENTRY)
-
+    line = validate(ENTRY)
+    print(line)
     try:
         with open("/output/entry.txt", "w", encoding="utf-8") as f:
-            f.write(ENTRY + "\n")
+            f.write(line + "\n")
     except OSError:
         pass
 
